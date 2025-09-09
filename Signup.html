@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - CertiRight</title>
+  <link rel="stylesheet" href="Signup.css" />
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZtxb3DQClZKfqee9SWocjgsciQKs7U3s",
+      authDomain: "certiright.firebaseapp.com",
+      projectId: "certiright",
+      storageBucket: "certiright.appspot.com",
+      messagingSenderId: "772231250437",
+      appId: "1:772231250437:web:9dbae2f31d15453de0126c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("signup-form");
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = form.username.value.trim();
+        const email = form.email.value.trim();
+        const password = form.password.value;
+        const confirm = form.confirm.value;
+
+        if (!username || !email || !password || !confirm) {
+          alert("Please fill in all fields.");
+          return;
+        }
+
+        if (password !== confirm) {
+          alert("Passwords do not match.");
+          return;
+        }
+
+        createUserWithEmailAndPassword(auth, email, password)
+          .then((userCredential) => {
+            const user = userCredential.user;
+            return set(ref(db, 'users/' + user.uid), {
+              username: username,
+              email: email
+            });
+          })
+          .then(() => {
+            alert("Account created successfully!");
+            window.location.href = "Login.html";
+          })
+          .catch(err => {
+            alert("Signup failed: " + err.message);
+            console.error(err);
+          });
+      });
+    });
+  </script>
+</head>
+<body>
+  <div class="signup-container">
+    <h1>Create Your CertiRight Account</h1>
+    <form id="signup-form">
+      <input type="text" name="username" placeholder="Username" required />
+      <input type="email" name="email" placeholder="Email address" required />
+      <input type="password" name="password" placeholder="Password" required />
+      <input type="password" name="confirm" placeholder="Confirm password" required />
+      <button type="submit">Sign Up</button>
+    </form>
+    <p>Already have an account? <a href="Login.html">Log in</a></p>
+  </div>
+</body>
+</html>

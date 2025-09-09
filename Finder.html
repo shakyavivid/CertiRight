@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Certification Finder - CertiRight</title>
+  <link rel="stylesheet" href="finder.css" />
+</head>
+<body>
+  <header>
+    <div class="container header-container">
+      <a href="Home.html" class="logo-container">
+        <img src="logo.png" alt="CertiRight Logo" class="logo" />
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="Home.html">Home</a></li>
+          <li><a href="About.html">About</a></li>
+          <li><a href="SWOT.html">SWOT</a></li>
+          <li><a href="Finder.html">Finder</a></li>
+          <li><a href="Feed.html">Feed</a></li>
+        </ul>
+      </nav>
+      <div class="login">
+        <img src="user-icon.png" alt="User Icon" class="login-icon" />
+        <a href="Login.html" id="userDisplay">Log In</a>
+        <button id="logoutBtn" style="display: none;">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>Certification Finder</h2>
+    <div class="filter-container">
+      <div class="filter-title">Category:</div>
+      <div class="filter-group">
+        <label><input type="checkbox" class="category-filter" value="IT"> IT</label>
+        <label><input type="checkbox" class="category-filter" value="Data Science"> Data Science</label>
+        <label><input type="checkbox" class="category-filter" value="Project Management"> Project Management</label>
+        <label><input type="checkbox" class="category-filter" value="Design"> Design</label>
+      </div>
+
+      <div class="filter-title">Price Range:</div>
+      <div class="filter-group">
+        <label><input type="checkbox" class="price-filter" value="Free"> Free</label>
+        <label><input type="checkbox" class="price-filter" value="Under $100"> Under $100</label>
+        <label><input type="checkbox" class="price-filter" value="$100-$300"> $100-$300</label>
+        <label><input type="checkbox" class="price-filter" value="$300+"> $300+</label>
+      </div>
+
+      <div class="filter-title">Duration:</div>
+      <div class="filter-group">
+        <label><input type="checkbox" class="duration-filter" value="1-4 weeks"> 1-4 weeks</label>
+        <label><input type="checkbox" class="duration-filter" value="1-3 months"> 1-3 months</label>
+        <label><input type="checkbox" class="duration-filter" value="3+ months"> 3+ months</label>
+      </div>
+
+      <button id="apply-filters">Apply Filters</button>
+      <button id="reset-filters">Reset Filters</button>
+    </div>
+
+    <input type="text" id="tableSearch" placeholder="Search table content..." style="margin: 20px 0; width: 100%; padding: 10px;" />
+
+    <div class="table-container">
+      <table id="certification-table">
+        <thead>
+          <tr>
+            <th>Certification Name</th>
+            <th>Provider</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Duration</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+        <tbody id="certification-table-body" style="display: none;"></tbody>
+      </table>
+      <div id="no-results" class="no-results" style="display:none;">No certifications match your selected filters.</div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 CertiRight. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#terms">Terms of Service</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZtxb3DQClZKfqee9SWocjgsciQKs7U3s",
+      authDomain: "certiright.firebaseapp.com",
+      databaseURL: "https://certiright-default-rtdb.firebaseio.com",
+      projectId: "certiright",
+      storageBucket: "certiright.appspot.com",
+      messagingSenderId: "772231250437",
+      appId: "1:772231250437:web:9dbae2f31d15453de0126c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const tableBody = document.getElementById('certification-table-body');
+
+    let certifications = [];
+
+    // Fetch data but don't display it yet
+    onValue(ref(db, 'certifications'), (snapshot) => {
+      certifications = [];
+      snapshot.forEach(childSnapshot => {
+        certifications.push(childSnapshot.val());
+      });
+      tableBody.innerHTML = '';
+      tableBody.style.display = 'none';
+    });
+
+    document.getElementById('apply-filters').addEventListener('click', function () {
+      const categories = [...document.querySelectorAll('.category-filter:checked')].map(el => el.value);
+      const prices = [...document.querySelectorAll('.price-filter:checked')].map(el => el.value);
+      const durations = [...document.querySelectorAll('.duration-filter:checked')].map(el => el.value);
+
+      tableBody.innerHTML = '';
+      let match = false;
+
+      certifications.forEach(data => {
+        const priceLabel = typeof data.price === "string" ? data.price :
+                          data.price <= 100 ? 'Under $100' :
+                          data.price <= 300 ? '$100-$300' : '$300+';
+
+        const matchesCategory = !categories.length || categories.includes(data.category);
+        const matchesPrice = !prices.length || prices.includes(priceLabel);
+        const matchesDuration = !durations.length || durations.includes(data.duration);
+
+        if (matchesCategory && matchesPrice && matchesDuration) {
+          const linkIcon = data.link
+            ? `<a href="${data.link}" target="_blank" title="View Certification"><img src="linkicon.png" alt="Link" style="width: 16px; height: 16px; margin-left: 6px;"></a>`
+            : '';
+
+          const row = document.createElement('tr');
+          row.classList.add('cert-row');
+          row.dataset.category = data.category;
+          row.dataset.price = priceLabel;
+          row.dataset.duration = data.duration;
+
+          row.innerHTML = `
+            <td>${data.name} ${linkIcon}</td>
+            <td>${data.provider}</td>
+            <td>${data.category}</td>
+            <td>${typeof data.price === "string" ? data.price : '$' + data.price}</td>
+            <td>${data.duration}</td>
+            <td>${data.rating}/5</td>
+          `;
+          tableBody.appendChild(row);
+          match = true;
+        }
+      });
+
+      tableBody.style.display = match ? '' : 'none';
+      document.getElementById('no-results').style.display = match ? 'none' : 'block';
+    });
+
+    document.getElementById('reset-filters').addEventListener('click', () => {
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      document.getElementById('tableSearch').value = '';
+      tableBody.innerHTML = '';
+      tableBody.style.display = 'none';
+      document.getElementById('no-results').style.display = 'none';
+    });
+
+    document.getElementById('tableSearch').addEventListener('keyup', function () {
+      const value = this.value.toLowerCase();
+      const rows = document.querySelectorAll('.cert-row');
+      let matchFound = false;
+
+      rows.forEach(row => {
+        const rowText = row.innerText.toLowerCase();
+        row.style.display = rowText.includes(value) ? '' : 'none';
+        if (rowText.includes(value)) matchFound = true;
+      });
+
+      document.getElementById('no-results').style.display = matchFound ? 'none' : 'block';
+    });
+  </script>
+</body>
+</html>

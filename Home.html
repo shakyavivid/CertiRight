@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="CertiRight - Helping rank, compare, and choose the best certifications for career success">
+  <title>CertiRight - Find the Best Certifications for Career Success</title>
+  <link rel="stylesheet" href="Home.css" />
+</head>
+<body>
+  <header>
+    <div class="container header-container">
+      <a href="Home.html" class="logo-container">
+        <img src="logo.png" alt="CertiRight Logo" class="logo" />
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="Home.html">Home</a></li>
+          <li><a href="About.html">About</a></li>
+          <li><a href="SWOT.html">SWOT</a></li>
+          <li><a href="Finder.html">Finder</a></li>
+          <li><a href="Feed.html">Feed</a></li>
+        </ul>
+      </nav>
+
+      <div class="login">
+        <img src="user-icon.png" alt="User Icon" class="login-icon" />
+        <a href="Login.html" id="userDisplay">Log In</a>
+        <button id="logoutBtn" style="display: none;">Log Out</button>
+      </div>
+
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero-section">
+      <div class="container">
+        <h1>Welcome to <strong>CertiRight</strong></h1>
+        <p class="tagline">Helping rank, compare, and choose the best certifications for career success.</p>
+
+        <div class="services">
+          <div class="service-card">
+            <img src="icon1.png" alt="" aria-hidden="true">
+            <h3>Verification from Past Alumni</h3>
+            <p>Get real feedback from certification graduates</p>
+          </div>
+          <div class="service-card">
+            <img src="icon2.png" alt="" aria-hidden="true">
+            <h3>Top-Rated Courses</h3>
+            <p>Discover courses with the highest return on investment</p>
+          </div>
+          <div class="service-card">
+            <img src="icon3.png" alt="" aria-hidden="true">
+            <h3>Education Journey</h3>
+            <p>Plan your certification path for maximum career impact</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-section">
+      <div class="container">
+        <blockquote>
+          <p>Empower your future with the right course certifications.</p>
+          <cite>- CertiRight</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="courses-section">
+      <div class="container courses-container">
+        <div class="courses-text">
+          <h2>Top-Rated Courses</h2>
+          <p>Uncover the most recommended courses based on student and graduate reviews. Make informed decisions about your educational journey.</p>
+          <a href="#courses" class="btn btn-primary">Explore Now</a>
+        </div>
+        <div class="course-logos">
+          <img src="datacamp.png" alt="DataCamp" width="200" height="80">
+          <img src="coursera.png" alt="Coursera" width="200" height="80">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 CertiRight. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#terms">Terms of Service</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Header scroll behavior -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const header = document.querySelector("header");
+      let lastScrollY = window.scrollY;
+
+      window.addEventListener("scroll", function () {
+        const currentScrollY = window.scrollY;
+        header.classList.toggle("hidden", currentScrollY > lastScrollY && currentScrollY !== 0);
+        lastScrollY = currentScrollY;
+      });
+    });
+  </script>
+
+  <!-- Firebase Auth & Logout -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getAuth,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZtxb3DQClZKfqee9SWocjgsciQKs7U3s",
+      authDomain: "certiright.firebaseapp.com",
+      projectId: "certiright",
+      storageBucket: "certiright.appspot.com",
+      messagingSenderId: "772231250437",
+      appId: "1:772231250437:web:9dbae2f31d15453de0126c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const userDisplay = document.getElementById("userDisplay");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const userRef = ref(db, 'users/' + user.uid);
+        get(userRef).then(snapshot => {
+          if (snapshot.exists()) {
+            const username = snapshot.val().username;
+            userDisplay.textContent = "@" + username;
+            userDisplay.href = "MyPage.html";
+            logoutBtn.style.display = "inline-block";
+      }
+    });
+  } else {
+    userDisplay.textContent = "Log In";
+    userDisplay.href = "Login.html";
+    logoutBtn.style.display = "none";
+  }
+});
+
+
+    logoutBtn.addEventListener("click", () => {
+      signOut(auth)
+        .then(() => {
+          userDisplay.textContent = "Log In";
+          userDisplay.href = "Login.html";
+          logoutBtn.style.display = "none";
+          window.location.href = "Login.html";
+        })
+        .catch((error) => {
+          console.error("Logout error:", error);
+        });
+    });
+  </script>
+</body>
+</html>

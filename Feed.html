@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="CertiRight Feed - Socialize and network around certifications">
+  <title>Feed - CertiRight Community</title>
+  <link rel="stylesheet" href="Feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+  <header>
+    <div class="container header-container">
+      <a href="Home.html" class="logo-container">
+        <img src="logo.png" alt="CertiRight Logo" class="logo" />
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="Home.html">Home</a></li>
+          <li><a href="About.html">About</a></li>
+          <li><a href="SWOT.html">SWOT</a></li>
+          <li><a href="Finder.html">Finder</a></li>
+          <li><a href="Feed.html">Feed</a></li>
+        </ul>
+      </nav>
+
+      <div class="login">
+        <img src="user-icon.png" alt="User Icon" class="login-icon" />
+        <a href="Login.html" id="userDisplay">Log In</a>
+        <button id="logoutBtn" style="display: none;">Log Out</button>
+      </div>
+    </div>
+  </header>
+<br>
+<br>
+<br>
+
+  <!-- Feed Section with Sidebar -->
+  <main>
+    <section class="container feed-layout">
+      <!-- Feed Main -->
+      <div class="feed-main">
+        <h1>Community Feed</h1>
+        <form class="new-post-form">
+          <textarea placeholder="What's on your mind?" required></textarea>
+          <button type="submit" class="btn btn-primary">Post</button>
+        </form>
+
+        <div class="feed-posts"></div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="feed-sidebar">
+        <h2>Suggested Users</h2>
+        <div class="user-suggest">
+          <p>@TylerW <button class="follow-btn">Follow</button></p>
+          <p>@VividS <button class="follow-btn">Follow</button></p>
+          <p>@AlexH<button class="follow-btn">Follow</button></p>
+        </div>
+
+        <h2>Promotions</h2>
+        <div class="ad-box">🚀 Boost Your Career Today!</div>
+        <div class="ad-box">🔥 Get Certified with 50% Off!</div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 CertiRight. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#terms">Terms of Service</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import {
+    getDatabase, ref, push, set, update, onValue, get
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+  import {
+    getAuth, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBZtxb3DQClZKfqee9SWocjgsciQKs7U3s",
+    authDomain: "certiright.firebaseapp.com",
+    databaseURL: "https://certiright-default-rtdb.firebaseio.com",
+    projectId: "certiright",
+    storageBucket: "certiright.appspot.com",
+    messagingSenderId: "772231250437",
+    appId: "1:772231250437:web:9dbae2f31d15453de0126c"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+  const postsRef = ref(db, "posts");
+
+  const userDisplay = document.getElementById("userDisplay");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  let currentUsername = "@You";
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      const userRef = ref(db, 'users/' + user.uid);
+      get(userRef).then(snapshot => {
+        if (snapshot.exists()) {
+          const username = snapshot.val().username;
+          currentUsername = "@" + username;
+
+          if (userDisplay) {
+            userDisplay.textContent = currentUsername;
+            userDisplay.href = "MyPage.html";
+          }
+          if (logoutBtn) logoutBtn.style.display = "inline-block";
+        }
+      });
+    } else {
+      if (userDisplay) {
+        userDisplay.textContent = "Log In";
+        userDisplay.href = "Login.html";
+      }
+      if (logoutBtn) logoutBtn.style.display = "none";
+    }
+  });
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      signOut(auth).then(() => {
+        userDisplay.textContent = "Log In";
+        userDisplay.href = "Login.html";
+        logoutBtn.style.display = "none";
+        window.location.href = "Login.html";
+      }).catch((error) => {
+        console.error("Logout error:", error);
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.querySelector(".new-post-form");
+    const postsContainer = document.querySelector(".feed-posts");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const textarea = form.querySelector("textarea");
+      if (textarea.value.trim()) {
+        const newPostRef = push(postsRef);
+        set(newPostRef, {
+          text: textarea.value.trim(),
+          author: currentUsername,
+          timestamp: Date.now(),
+          likes: 0,
+          comments: {}
+        });
+        textarea.value = "";
+      }
+    });
+
+    onValue(postsRef, (snapshot) => {
+      postsContainer.innerHTML = "";
+      snapshot.forEach((childSnapshot) => {
+        const postId = childSnapshot.key;
+        const data = childSnapshot.val();
+        const post = document.createElement("div");
+        post.classList.add("post");
+        post.innerHTML = `
+          <h3>${data.author}</h3>
+          <p>${data.text}</p>
+          <div class="post-actions">
+            <button class="like-btn" data-id="${postId}">
+              <i class="fa-regular fa-thumbs-up"></i>
+              <span class="like-count">${data.likes || 0}</span>
+            </button>
+            <button class="comment-toggle"><i class="fa-regular fa-comment"></i></button>
+          </div>
+          <div class="comments hidden" data-id="${postId}">
+            <input type="text" class="comment-input" placeholder="Write a comment..." />
+            <div class="comment-list"></div>
+          </div>
+        `;
+        postsContainer.prepend(post);
+
+        const commentList = post.querySelector(".comment-list");
+        if (data.comments) {
+          Object.values(data.comments).forEach(comment => {
+            const p = document.createElement("p");
+            p.className = "comment";
+            p.textContent = `${comment.author}: ${comment.text}`;
+            commentList.appendChild(p);
+          });
+        }
+      });
+
+      attachEvents();
+    });
+
+    function attachEvents() {
+      document.querySelectorAll(".comment-toggle").forEach(btn => {
+        btn.onclick = () => {
+          const commentBox = btn.closest(".post").querySelector(".comments");
+          commentBox.classList.toggle("hidden");
+        };
+      });
+
+      document.querySelectorAll(".like-btn").forEach(btn => {
+        btn.onclick = () => {
+          const postId = btn.dataset.id;
+          const likeCount = btn.querySelector(".like-count");
+          update(ref(db, `posts/${postId}`), {
+            likes: parseInt(likeCount.textContent) + 1
+          });
+        };
+      });
+
+      document.querySelectorAll(".comment-input").forEach(input => {
+        input.onkeypress = e => {
+          if (e.key === "Enter" && input.value.trim()) {
+            const postId = input.closest(".comments").dataset.id;
+            const newCommentRef = push(ref(db, `posts/${postId}/comments`));
+            set(newCommentRef, {
+              text: input.value.trim(),
+              author: currentUsername,
+              timestamp: Date.now()
+            });
+            input.value = "";
+          }
+        };
+      });
+    }
+
+    // Header scroll hide
+    const header = document.querySelector("header");
+    let lastScrollY = window.scrollY;
+    window.addEventListener("scroll", function () {
+      const currentScrollY = window.scrollY;
+      header.classList.toggle("hidden", currentScrollY > lastScrollY && currentScrollY !== 0);
+      lastScrollY = currentScrollY;
+    });
+  });
+</script>
+
+
+</body>
+</html>

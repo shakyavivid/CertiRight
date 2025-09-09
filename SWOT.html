@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="SWOT Analysis - CertiRight" />
+  <title>SWOT Analysis - CertiRight</title>
+  <link rel="stylesheet" href="SWOT.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container header-container">
+      <a href="Home.html" class="logo-container">
+        <img src="logo.png" alt="CertiRight Logo" class="logo" />
+      </a>
+
+      <nav role="navigation" aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="Home.html">Home</a></li>
+          <li><a href="About.html">About</a></li>
+          <li><a href="SWOT.html">SWOT</a></li>
+          <li><a href="Finder.html">Finder</a></li>
+          <li><a href="Feed.html">Feed</a></li>
+        </ul>
+      </nav>
+      <div class="login">
+<img src="user-icon.png" alt="User Icon" class="login-icon" />
+<a href="Login.html" id="userDisplay">Log In</a>
+</div>
+  </div>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <section class="swot-section container">
+      <h1 class="swot-title">SWOT Analysis</h1>
+      <div class="swot-image-wrapper">
+        <!-- Replace with your image -->
+        <img src="Swot.png" alt="SWOT Chart" class="swot-img" />
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 CertiRight. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#terms">Terms of Service</a>
+        <a href="#contact">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const header = document.querySelector("header");
+      let lastScrollY = window.scrollY;
+
+      window.addEventListener("scroll", function () {
+        const currentScrollY = window.scrollY;
+        header.classList.toggle("hidden", currentScrollY > lastScrollY && currentScrollY !== 0);
+        lastScrollY = currentScrollY;
+      });
+
+      const hamburger = document.getElementById("hamburger");
+      const navLinks = document.querySelector(".nav-links");
+      hamburger.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+      });
+    });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZtxb3DQClZKfqee9SWocjgsciQKs7U3s",
+      authDomain: "certiright.firebaseapp.com",
+      projectId: "certiright",
+      storageBucket: "certiright.appspot.com",
+      messagingSenderId: "772231250437",
+      appId: "1:772231250437:web:9dbae2f31d15453de0126c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const userDisplay = document.getElementById("userDisplay");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const userRef = ref(db, 'users/' + user.uid);
+        get(userRef).then(snapshot => {
+          if (snapshot.exists()) {
+            const username = snapshot.val().username;
+            userDisplay.textContent = "@" + username;
+            userDisplay.href = "MyPage.html"; // link to user page if you want
+          }
+        }).catch(err => {
+          console.error("Username fetch failed:", err);
+        });
+      } else {
+        userDisplay.textContent = "Log In";
+        userDisplay.href = "Login.html";
+      }
+    });
+  </script>
+</body>
+</html>

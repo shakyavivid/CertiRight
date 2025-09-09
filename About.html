@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="About CertiRight - Learn about our founders and mission to help students choose the best certifications">
+    <title>About Us - CertiRight</title>
+    <link rel="stylesheet" href="About.css">
+</head>
+<body>
+  <header>
+      <div class="container header-container">
+          <a href="#home" class="logo-container">
+              <img src="logo.png" alt="CertiRight Logo" class="logo">
+          </a>
+
+          <nav>
+              <ul class="nav-links">
+                  <li><a href="Home.html">Home</a></li>
+                  <li><a href="About.html">About</a></li>
+                  <li><a href="SWOT.html">SWOT</a></li>
+                  <li><a href="Finder.html">Finder</a></li>
+                  <li><a href="Feed.html">Feed</a></li>
+              </ul>
+          </nav>
+          <div class="login">
+  <img src="user-icon.png" alt="User Icon" class="login-icon" />
+  <a href="Login.html" id="userDisplay">Log In</a>
+  </div>
+      </div>
+  </header>
+<br>
+<br>
+<br>
+<br>
+    <main>
+        <section id="about" class="about-section">
+            <div class="container">
+                <h1 class="about-title">ABOUT US</h1>
+
+                <div class="about-content">
+                    <div class="about-image">
+                        <img src="logo.png" alt="CertiRight Logo" class="about-logo">
+                    </div>
+                    <div class="about-text">
+                        <h2 class="welcome-title">Welcome to CertiRight</h2>
+                        <div class="title-underline"></div>
+
+                        <p class="about-description">
+                            CertiRight was co-founded by Tyler Waldron and Vivid Shakya in order to help students and graduates who are confused about choosing the best courses to take in order for career success.
+                        </p>
+
+                        <div class="founders">
+                            <div class="founder">
+                                <h3>Tyler Waldron</h3>
+                                <p>St. Francis College Senior (B.Sc. Information Technology)</p>
+                            </div>
+
+                            <div class="founder">
+                                <h3>Vivid Shakya</h3>
+                                <p>St. Francis College Senior (B.Sc. Information Technology)</p>
+                            </div>
+                        </div>
+
+                        <div class="certificate-icon">
+                            <img src="certificate-icon.png" alt="" aria-hidden="true">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 CertiRight. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="#privacy">Privacy Policy</a>
+                <a href="#terms">Terms of Service</a>
+                <a href="#contact">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript at the end of body for better page loading -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const form = document.querySelector("form");
+      if (form) {
+        form.addEventListener("submit", function(event) {
+          event.preventDefault();
+          alert("Thank you for reaching out! We will get back to you soon.");
+          form.reset();
+        });
+      }
+
+      const header = document.querySelector('header');
+      let lastScrollY = window.scrollY;
+
+      window.addEventListener('scroll', function() {
+        const currentScrollY = window.scrollY;
+        if (currentScrollY > lastScrollY) {
+          header.classList.add('hidden');
+        } else {
+          header.classList.remove('hidden');
+        }
+        if (currentScrollY === 0) {
+          header.classList.remove('hidden');
+        }
+        lastScrollY = currentScrollY;
+      });
+    });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZtxb3DQClZKfqee9SWocjgsciQKs7U3s",
+      authDomain: "certiright.firebaseapp.com",
+      projectId: "certiright",
+      storageBucket: "certiright.appspot.com",
+      messagingSenderId: "772231250437",
+      appId: "1:772231250437:web:9dbae2f31d15453de0126c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const userDisplay = document.getElementById("userDisplay");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const userRef = ref(db, 'users/' + user.uid);
+        get(userRef).then(snapshot => {
+          if (snapshot.exists()) {
+            const username = snapshot.val().username;
+            userDisplay.textContent = "@" + username;
+            userDisplay.href = "MyPage.html"; // link to user page if you want
+          }
+        }).catch(err => {
+          console.error("Username fetch failed:", err);
+        });
+      } else {
+        userDisplay.textContent = "Log In";
+        userDisplay.href = "Login.html";
+      }
+    });
+  </script>
+</body>
+</html>

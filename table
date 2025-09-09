@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certification Filter Table</title>
+    <style>
+        /* Basic styling */
+        :root {
+            --primary-color: #d0e76f;
+            --secondary-color: #03103b;
+            --dark-color: #333;
+            --light-color: #f9f9f9;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+
+        /* Filter section */
+        .filter-container {
+            background: var(--light-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-option label {
+            cursor: pointer;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: var(--secondary-color);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* Table styling */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        tr:hover {
+            background-color: #e9e9e9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* No results message */
+        .no-results {
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h2>Certification Finder</h2>
+
+    <div class="filter-container">
+        <div class="filter-title">Category:</div>
+        <div class="filter-group">
+            <div class="filter-option">
+                <input type="checkbox" id="cat-it" class="category-filter" value="IT">
+                <label for="cat-it">IT</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="cat-data" class="category-filter" value="Data Science">
+                <label for="cat-data">Data Science</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="cat-pm" class="category-filter" value="Project Management">
+                <label for="cat-pm">Project Management</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="cat-design" class="category-filter" value="Design">
+                <label for="cat-design">Design</label>
+            </div>
+        </div>
+
+        <div class="filter-title">Price Range:</div>
+        <div class="filter-group">
+            <div class="filter-option">
+                <input type="checkbox" id="price-free" class="price-filter" value="Free">
+                <label for="price-free">Free</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="price-low" class="price-filter" value="Under $100">
+                <label for="price-low">Under $100</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="price-medium" class="price-filter" value="$100-$300">
+                <label for="price-medium">$100-$300</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="price-high" class="price-filter" value="$300+">
+                <label for="price-high">$300+</label>
+            </div>
+        </div>
+
+        <div class="filter-title">Duration:</div>
+        <div class="filter-group">
+            <div class="filter-option">
+                <input type="checkbox" id="duration-short" class="duration-filter" value="1-4 weeks">
+                <label for="duration-short">1-4 weeks</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="duration-medium" class="duration-filter" value="1-3 months">
+                <label for="duration-medium">1-3 months</label>
+            </div>
+            <div class="filter-option">
+                <input type="checkbox" id="duration-long" class="duration-filter" value="3+ months">
+                <label for="duration-long">3+ months</label>
+            </div>
+        </div>
+
+        <button id="apply-filters">Apply Filters</button>
+        <button id="reset-filters">Reset Filters</button>
+    </div>
+
+    <div class="table-container">
+        <table id="certification-table">
+            <thead>
+                <tr>
+                    <th>Certification Name</th>
+                    <th>Provider</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Duration</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="cert-row" data-category="IT" data-price="Under $100" data-duration="1-4 weeks">
+                    <td>CompTIA A+</td>
+                    <td>CompTIA</td>
+                    <td>IT</td>
+                    <td>$99</td>
+                    <td>1-4 weeks</td>
+                    <td>4.5/5</td>
+                </tr>
+                <tr class="cert-row" data-category="Data Science" data-price="Free" data-duration="1-4 weeks">
+                    <td>Data Science Fundamentals</td>
+                    <td>DataCamp</td>
+                    <td>Data Science</td>
+                    <td>Free</td>
+                    <td>1-4 weeks</td>
+                    <td>4.3/5</td>
+                </tr>
+                <tr class="cert-row" data-category="Project Management" data-price="$300+" data-duration="3+ months">
+                    <td>PMP Certification</td>
+                    <td>PMI</td>
+                    <td>Project Management</td>
+                    <td>$555</td>
+                    <td>3+ months</td>
+                    <td>4.8/5</td>
+                </tr>
+                <tr class="cert-row" data-category="IT" data-price="$100-$300" data-duration="1-3 months">
+                    <td>AWS Certified Solutions Architect</td>
+                    <td>Amazon</td>
+                    <td>IT</td>
+                    <td>$150</td>
+                    <td>1-3 months</td>
+                    <td>4.7/5</td>
+                </tr>
+                <tr class="cert-row" data-category="Design" data-price="Under $100" data-duration="1-3 months">
+                    <td>UI/UX Design Essential Training</td>
+                    <td>Udemy</td>
+                    <td>Design</td>
+                    <td>$85</td>
+                    <td>1-3 months</td>
+                    <td>4.2/5</td>
+                </tr>
+                <tr class="cert-row" data-category="Data Science" data-price="$100-$300" data-duration="1-3 months">
+                    <td>Machine Learning Specialization</td>
+                    <td>Coursera</td>
+                    <td>Data Science</td>
+                    <td>$250</td>
+                    <td>1-3 months</td>
+                    <td>4.6/5</td>
+                </tr>
+                <tr class="cert-row" data-category="IT" data-price="$300+" data-duration="3+ months">
+                    <td>Cisco CCNP Enterprise</td>
+                    <td>Cisco</td>
+                    <td>IT</td>
+                    <td>$450</td>
+                    <td>3+ months</td>
+                    <td>4.4/5</td>
+                </tr>
+                <tr class="cert-row" data-category="Project Management" data-price="$100-$300" data-duration="1-4 weeks">
+                    <td>Certified Scrum Master</td>
+                    <td>Scrum Alliance</td>
+                    <td>Project Management</td>
+                    <td>$195</td>
+                    <td>1-4 weeks</td>
+                    <td>4.1/5</td>
+                </tr>
+            </tbody>
+        </table>
+        <div id="no-results" class="no-results">No certifications match your selected filters.</div>
+    </div>
+
+    <script>
+        // Wait for DOM to load
+        document.addEventListener('DOMContentLoaded', function() {
+            const applyFiltersBtn = document.getElementById('apply-filters');
+            const resetFiltersBtn = document.getElementById('reset-filters');
+            const certRows = document.querySelectorAll('.cert-row');
+            const noResultsMessage = document.getElementById('no-results');
+
+            // Apply filters when button is clicked
+            applyFiltersBtn.addEventListener('click', function() {
+                // Get all selected filters
+                const selectedCategories = getSelectedValues('category-filter');
+                const selectedPrices = getSelectedValues('price-filter');
+                const selectedDurations = getSelectedValues('duration-filter');
+
+                let visibleRows = 0;
+
+                // Loop through all rows to filter
+                certRows.forEach(row => {
+                    const category = row.getAttribute('data-category');
+                    const price = row.getAttribute('data-price');
+                    const duration = row.getAttribute('data-duration');
+
+                    // Check if row matches all selected filters or if no filters are selected for a category
+                    const categoryMatch = selectedCategories.length === 0 || selectedCategories.includes(category);
+                    const priceMatch = selectedPrices.length === 0 || selectedPrices.includes(price);
+                    const durationMatch = selectedDurations.length === 0 || selectedDurations.includes(duration);
+
+                    // Show or hide row based on filters
+                    if (categoryMatch && priceMatch && durationMatch) {
+                        row.classList.remove('hidden');
+                        visibleRows++;
+                    } else {
+                        row.classList.add('hidden');
+                    }
+                });
+
+                // Show "no results" message if no rows are visible
+                if (visibleRows === 0) {
+                    noResultsMessage.style.display = 'block';
+                } else {
+                    noResultsMessage.style.display = 'none';
+                }
+            });
+
+            // Reset all filters
+            resetFiltersBtn.addEventListener('click', function() {
+                // Uncheck all checkboxes
+                document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+
+                // Show all rows
+                certRows.forEach(row => {
+                    row.classList.remove('hidden');
+                });
+
+                // Hide "no results" message
+                noResultsMessage.style.display = 'none';
+            });
+
+            // Helper function to get selected values from checkbox group
+            function getSelectedValues(className) {
+                const checkboxes = document.querySelectorAll('.' + className + ':checked');
+                return Array.from(checkboxes).map(checkbox => checkbox.value);
+            }
+        });
+    </script>
+</body>
+</html>
